@@ -1,34 +1,42 @@
-# Reproducibility and evaluation notes
+# Reproducibility and evaluation
 
-The original notebooks and recorded outputs are preserved. The results in the main README are transcribed from those outputs; the models have not been retrained or independently benchmarked.
+## Revised runs
 
-## Environment and data
+The binary-classification and house-price-regression corrected notebook cells were executed as Python scripts in a CPU environment against the original tracked CSV data. Both runs completed; the corresponding results directories contain generated JSON metrics and figures. The notebook copies contain clean executable cells rather than stale saved outputs.
 
-- Python 3.10 or 3.11 is a reasonable starting point for a new environment; the notebooks record different historical Python installations. Exact environment versions were not archived.
-- The requirements file lists imported libraries and conservative NumPy/pandas constraints for legacy notebook syntax. It is not a tested lockfile.
-- Each notebook expects its CSV files relative to its working directory.
-- `projects/03-fashion-image-classification/train_data.csv` is tracked with Git LFS and its pointer records an object size of 133,047,193 bytes. Run `git lfs pull` and check that the CSV has been hydrated. Availability of the remote LFS object has not been independently tested.
-- The original compressed archive has not been extracted or compared with the notebooks; it is retained as a historical backup.
+The run environment used Python 3.12.16, TensorFlow CPU 2.18.1, Keras 3.16.0, NumPy 2.0.2, pandas 2.2.3, scikit-learn 1.8.0 and Matplotlib 3.10.8. Thread counts were limited to 2 for binary classification and 3 intra-op / 2 inter-op for regression. Random seeds and deterministic TensorFlow operations are configured; exact numerical reproducibility can still vary with hardware and package builds.
 
-## Binary classification
+Both source CSVs were verified against their Git blob identifiers:
 
-- Imputation is performed before the train/test split, allowing held-out information to influence preprocessing. In a revised experiment, fit imputation parameters only on the training data.
-- The feature names and prediction function indicate a diabetes-related schema, while the assignment calls the task fatty-liver prediction. The actual clinical meaning of the target is unresolved. Report only binary label metrics and do not use the model for diagnosis.
-- The recorded confusion matrix yields 375 correct classifications out of 400 (93.75%); the notebook rounds accuracy to 0.94.
+| Input | Git blob SHA |
+| --- | --- |
+| Binary classification CSV | `a4c9c3ae396df44ceafa5a905e97f0c213a4cca0` |
+| House-price regression CSV | `fe2f408e99fe5c91197299540cb293777b3d0cf6` |
 
-## House-price regression
+### Binary classification
 
-- Separate calls to `fit_transform` on validation and test inputs create inconsistent feature scaling and use held-out statistics. A revised evaluation should fit an input scaler on training data only and apply that same transform to all subsets.
-- Keep a separate target scaler, retain its parameters and calculate metrics in both standardized space and original price units when appropriate.
-- The custom R² function operates on batches, so its aggregated value is not necessarily the dataset-wide coefficient of determination. Calculate R² directly over all held-out predictions for a revised experiment.
-- The recorded values are educational outputs from the original pipeline, not corrected performance estimates.
+The 2,000 source rows contain 1,256 exact duplicates. The revised run removed them, checked for conflicting labels and remaining identical feature vectors, and split the 744 usable rows into 446 training, 149 validation and 149 test observations. The imputer and scaler were fitted on training data only. The model uses a sigmoid output, binary cross-entropy, a fixed 0.5 threshold and validation-based early stopping. The test data were not used to fit the model or preprocessing.
 
-## Fashion image classification
+The original 93.75% test accuracy is not directly comparable with the revised 77.85% result because the cohort and split changed. The target's medical meaning remains unverified; the model is only an educational classifier.
 
-- All three CNNs use a softmax final activation while configuring sparse categorical cross-entropy with `from_logits=True`. The preserved training output includes a warning about this inconsistency. A revised version should use `from_logits=False` with softmax, or remove softmax and retain the logits configuration.
-- The average-pooling model does not assign its training history to the variable used for its learning-curve plot. The plotted history can therefore refer to the first model. Its recorded evaluation and classification report are distinct, but its learning curve should not be used for a model-to-model comparison.
-- Comparing models on the same test split, and selecting a model for further design based on test accuracy, does not constitute a fully independent final evaluation. A revised experiment should select using validation data and reserve test data for the final assessment.
-- Training seeds are not consistently controlled. Exact recorded results should not be expected from every run.
-- The random sample visualization uses an inclusive upper index and may rarely index past the training array. A revised version should use an exclusive upper bound.
+### House-price regression
 
-These notes identify changes suitable for a separate, corrected experiment without altering the historical source or recorded results.
+The revised run preserves the 18-feature and three-feature model comparison but uses a shared group-aware split to keep repeated property IDs in the same subset. It fits one training-only feature preprocessor and one separate training-only target scaler per model; estimates are inverse-transformed before calculation of dataset-wide R², MAE and RMSE. The split contains 13,825 training, 3,461 validation and 4,327 test records (21,436 unique property IDs overall). Both models use validation-based early stopping.
+
+The historical standardized MSE and batch-aggregated R² are not directly comparable to the revised original-unit metrics. The group-aware split protects against repeated-property leakage; it does not establish future market or geographic generalization.
+
+### Fashion CNN classification
+
+The revised notebook corrects the softmax/logits mismatch, keeps each model's history separate, uses image fingerprints to prevent exact duplicate-image leakage across split boundaries, and selects the dropout base architecture on validation accuracy. Random sample indexing no longer uses an inclusive out-of-range upper bound. The original architecture uses four convolution/pooling blocks per model.
+
+A one-epoch integration smoke test of all three CNNs completed using small synthetic, randomly generated inputs with the expected 28×28 shape and all ten class labels. This confirms the revised pipeline can execute, not that it achieves any useful predictive accuracy. No synthetic scores are published.
+
+The original training CSV is stored with Git LFS (pointer object size 133,047,193 bytes). The evaluation environment could read the pointer but could not hydrate the dataset. Fetching the compressed backup also failed. The complete revised CNN experiment remains to be run with the actual course CSVs. The existing historical screenshots and accuracies are not results of the corrected notebook.
+
+## Running and preserving results
+
+- Run `git lfs pull` before using the fashion notebook. Both CSVs must be available locally; the notebook checks for an unresolved LFS pointer.
+- Run notebooks from their individual project directories. New metrics and plots are written to `run_outputs/`, which is ignored by Git.
+- The corrected notebooks are the main runnable versions. The archived original notebooks still contain their saved outputs; their relative CSV paths refer to their former project directories. To rerun them for historical analysis, copy the notebook into the corresponding current data directory.
+- The historical compressed archive remains unverified and is retained for source preservation.
+- The requirements file targets the tested Python 3.12 environment. The portable TensorFlow package is specified rather than the Linux CPU-specific build. Exact dependency resolution may vary by platform.

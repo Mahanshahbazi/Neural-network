@@ -1,10 +1,7 @@
-numpy<2
-pandas<3
-matplotlib
-seaborn
-scikit-learn
-tensorflow
-keras
-tensorflow-datasets
-mlxtend
+tensorflow==2.18.1
+keras==3.16.0
+numpy==2.0.2
+pandas==2.2.3
+scikit-learn==1.8.0
+matplotlib==3.10.8
 jupyterlab

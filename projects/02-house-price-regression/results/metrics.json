@@ -1,0 +1,49 @@
+{
+  "total_rows": 21613,
+  "unique_property_ids": 21436,
+  "train_rows": 13825,
+  "validation_rows": 3461,
+  "test_rows": 4327,
+  "seed": 13,
+  "full": {
+    "features": [
+      "bedrooms",
+      "bathrooms",
+      "sqft_living",
+      "sqft_lot",
+      "floors",
+      "waterfront",
+      "view",
+      "condition",
+      "grade",
+      "sqft_above",
+      "sqft_basement",
+      "yr_built",
+      "yr_renovated",
+      "zipcode",
+      "lat",
+      "long",
+      "sqft_living15",
+      "sqft_lot15"
+    ],
+    "epochs_trained": 74,
+    "validation_rmse": 128418.23995924294,
+    "test_mae": 75797.70043477004,
+    "test_rmse": 130794.56288496069,
+    "test_mse": 17107217680.267937,
+    "test_r2": 0.8577226554615317
+  },
+  "reduced": {
+    "features": [
+      "waterfront",
+      "floors",
+      "sqft_living"
+    ],
+    "epochs_trained": 44,
+    "validation_rmse": 238839.01147645508,
+    "test_mae": 166895.5760919806,
+    "test_rmse": 239672.47206251265,
+    "test_mse": 57442893864.5559,
+    "test_r2": 0.5222588176287188
+  }
+}
