@@ -1,0 +1,10 @@
+numpy<2
+pandas<3
+matplotlib
+seaborn
+scikit-learn
+tensorflow
+keras
+tensorflow-datasets
+mlxtend
+jupyterlab
